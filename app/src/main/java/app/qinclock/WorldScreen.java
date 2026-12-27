@@ -78,6 +78,7 @@ final class WorldScreen extends Screen {
             list.addView(r, Ui.rowLp());
             if (id.equals(focusTag)) target = r;
         }
+        Kit.group(list);
         target.requestFocus();
     }
 

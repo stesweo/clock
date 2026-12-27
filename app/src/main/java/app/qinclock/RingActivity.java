@@ -123,34 +123,38 @@ public class RingActivity extends AppCompatActivity {
         col.setPadding(Theme.dp(12), Theme.dp(12), Theme.dp(12), Theme.dp(12));
         col.setBackgroundColor(BLACK);
 
-        TextView date = Ui.text(this, Fmt.date(), 13, FADED);
-        date.setLetterSpacing(0.15f);
-        col.addView(date, wrap(0));
-        LinearLayout title = new LinearLayout(this);
-        title.setGravity(Gravity.CENTER_VERTICAL);
+        TextView date = Ui.text(this, Fmt.date(), 14, FADED);
+        col.addView(date, wrap(8));
+
+        LinearLayout middle = Ui.column(this);
+        middle.setGravity(Gravity.CENTER);
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.drawable.ic_alarm);
         icon.setColorFilter(GLOW);
-        title.addView(icon, new LinearLayout.LayoutParams(Theme.dp(20), Theme.dp(20)));
-        kind = Ui.text(this, alarm ? "ALARM" : "TIME UP", 18, GLOW);
-        kind.setPadding(Theme.dp(8), 0, 0, 0);
+        int pad = Theme.dp(16);
+        icon.setPadding(pad, pad, pad, pad);
+        icon.setBackground(new Frame(0xFF1C1C1E, 0, 0, Theme.dp(36)));
+        middle.addView(icon, new LinearLayout.LayoutParams(Theme.dp(72), Theme.dp(72)));
+        Digits time = new Digits(this, 64, GLOW);
+        time.setText(alarm ? Fmt.two(is24 ? h : Fmt.h12(h)) + ":" + Fmt.two(m) : "00:00");
+        LinearLayout.LayoutParams tp = wrap(16);
+        tp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        middle.addView(time, tp);
+        if (alarm && !is24) middle.addView(Ui.text(this, h < 12 ? "AM" : "PM", 16, FADED), wrap(2));
+        kind = Ui.text(this, alarm ? "Alarm" : "Time up", 20, GLOW);
         kind.setSingleLine(true);
         kind.setEllipsize(TextUtils.TruncateAt.END);
         kind.setMaxWidth(getResources().getDisplayMetrics().widthPixels - Theme.dp(52));
         if (al != null && !al.name.isEmpty()) kind.setText(al.name);
-        title.addView(kind);
-        col.addView(title, wrap(12));
+        middle.addView(kind, wrap(10));
+        col.addView(middle, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        Dial dial = new Dial(this, 220);
-        dial.setTime(alarm ? Fmt.two(is24 ? h : Fmt.h12(h)) + ":" + Fmt.two(m) : "00:00");
-        col.addView(dial, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        if (alarm && !is24) col.addView(Ui.text(this, h < 12 ? "AM" : "PM", 14, FADED), wrap(8));
         if (alarm) {
-            button(col, "SNOOZE", "BACK \u00B7 " + Store.snoozeMin(this) + " MIN", true,
+            button(col, "Snooze", "Back \u00B7 " + Store.snoozeMin(this) + " min", true,
                     RingService.ACTION_SNOOZE);
-            button(col, "DISMISS", "OK", false, RingService.ACTION_STOP);
+            button(col, "Stop", "OK", false, RingService.ACTION_STOP);
         } else {
-            button(col, "STOP", "OK", true, RingService.ACTION_STOP);
+            button(col, "Stop", "OK", true, RingService.ACTION_STOP);
         }
 
         setContentView(col);
@@ -166,13 +170,12 @@ public class RingActivity extends AppCompatActivity {
         return p;
     }
 
-    /** Big framed button with its key printed underneath. Also tappable, but never focusable. */
+    /** Big pill button with its key printed underneath. Also tappable, but never focusable. */
     private void button(LinearLayout parent, String label, String key, boolean solid, String action) {
         LinearLayout b = Ui.column(this);
         b.setGravity(Gravity.CENTER);
         b.setBackground(new Frame(solid ? GLOW : 0xFF3A3A3C, 0, 0, Theme.dp(29)));
         TextView t = Ui.text(this, label, 20, solid ? BLACK : GLOW);
-        t.setLetterSpacing(0.1f);
         TextView k = Ui.text(this, key, 10, solid ? BLACK : FADED);
         k.setPadding(0, Theme.dp(4), 0, 0);
         b.addView(t, wrap(0));

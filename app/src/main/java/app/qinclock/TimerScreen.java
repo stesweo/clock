@@ -19,6 +19,7 @@ final class TimerScreen extends Screen {
     private Digits disp;
     private TextView sub;
     private Bar bar;
+    private TextView go;
     private int digits = 500; // HHMMSS as a number, e.g. 500 = 00:05:00
     private boolean ticking;
 
@@ -55,6 +56,11 @@ final class TimerScreen extends Screen {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(bar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Theme.dp(14)));
+        go = Ui.round(a, "Start", true, this::primary);
+        col.addView(Ui.pair(a, Ui.round(a, "Cancel", false, () -> {
+            if (Store.timerState(a) != 0) stop();
+        }), go), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         col.setOnClickListener(v -> primary());
         digits = digitsFromSecs(Store.timerTotal(a) / 1000);
         return col;
@@ -189,6 +195,7 @@ final class TimerScreen extends Screen {
     private void render() {
         int st = Store.timerState(a);
         long total = Store.timerTotal(a);
+        go.setText(st == 1 ? "Pause" : st == 2 ? "Resume" : "Start");
         if (st == 0) {
             disp.setText(String.format(java.util.Locale.US, "%02d:%02d:%02d",
                     digits / 10000, (digits / 100) % 100, digits % 100));

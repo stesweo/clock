@@ -70,6 +70,7 @@ final class AlarmsScreen extends Screen {
         if (next != null) {
             View card = nextCard(next);
             list.addView(card, Ui.rowLp());
+            list.addView(new View(a), 0, 0); // keeps the card apart from the list
             target = card;
         }
         for (Alarm al : alarms) {
@@ -85,6 +86,7 @@ final class AlarmsScreen extends Screen {
         add.setOnClickListener(v -> a.push(new AlarmEditScreen(a, null)));
         list.addView(add, Ui.rowLp());
         if (target == null || focusId == -1) target = add;
+        Kit.group(list);
         target.requestFocus();
     }
 
@@ -107,8 +109,8 @@ final class AlarmsScreen extends Screen {
         left.addView(time);
         r.addView(left, Ui.weight(1f));
 
-        TextView on = Ui.text(a, "On", 15, Theme.text);
-        on.setPadding(Theme.dp(10), Theme.dp(8), 0, Theme.dp(8));
+        TextView on = Ui.text(a, "", 12, Theme.text);
+        Ui.flag(on, true);
         on.setOnClickListener(v -> toggle(al));
         r.addView(on);
 

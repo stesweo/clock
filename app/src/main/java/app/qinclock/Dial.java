@@ -8,26 +8,16 @@ import android.view.View;
 
 import java.util.Calendar;
 
-/**
- * A white analog clock, or (given a fixed time) sixty ticks that light up with the seconds around it. It schedules its next frame
- * only while being drawn, so it stops by itself when off screen.
- */
+/** A white analog clock showing the current time. */
 final class Dial extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float size;
-    private String fixed; // null = show the current time
 
     Dial(Context c, float sizeDp) {
         super(c);
         size = Theme.dp(sizeDp);
         paint.setTypeface(Theme.font);
         paint.setTextAlign(Paint.Align.CENTER);
-    }
-
-    /** Show this text instead of the current time (the seconds keep running). */
-    void setTime(String s) {
-        fixed = s;
-        invalidate();
     }
 
     @Override
@@ -37,32 +27,8 @@ final class Dial extends View {
 
     @Override
     protected void onDraw(Canvas c) {
-        Calendar now = Calendar.getInstance();
-        int sec = now.get(Calendar.SECOND);
         float cx = getWidth() / 2f, cy = getHeight() / 2f;
-        float r = Math.min(cx, cy) - Theme.dp(4);
-
-        if (fixed == null) {
-            face(c, now, cx, cy, r + Theme.dp(2));
-            postInvalidateDelayed(1000 - SystemClock.uptimeMillis() % 1000);
-            return;
-        }
-        paint.setStrokeWidth(Theme.dp(2));
-        for (int i = 0; i < 60; i++) {
-            double a = Math.toRadians(i * 6 - 90);
-            float in = r * (i % 5 == 0 ? 0.84f : 0.91f);
-            float cos = (float) Math.cos(a), sin = (float) Math.sin(a);
-            paint.setColor(i <= sec ? Theme.text : Theme.line);
-            c.drawLine(cx + in * cos, cy + in * sin, cx + r * cos, cy + r * sin, paint);
-        }
-
-        paint.setColor(Theme.text);
-        paint.setTextSize(r * 0.5f);
-        c.drawText(fixed, cx, cy + r * 0.11f, paint);
-        paint.setColor(Theme.dim);
-        paint.setTextSize(r * 0.17f);
-        c.drawText(":" + two(sec), cx, cy + r * 0.42f, paint);
-
+        face(c, Calendar.getInstance(), cx, cy, Math.min(cx, cy) - Theme.dp(2));
         // In step with Android's own clocks, which tick on uptime seconds.
         postInvalidateDelayed(1000 - SystemClock.uptimeMillis() % 1000);
     }
@@ -109,9 +75,5 @@ final class Dial extends View {
         double a = Math.toRadians(degrees - 90);
         float cos = (float) Math.cos(a), sin = (float) Math.sin(a);
         c.drawLine(cx + from * cos, cy + from * sin, cx + to * cos, cy + to * sin, paint);
-    }
-
-    private static String two(int v) {
-        return v < 10 ? "0" + v : String.valueOf(v);
     }
 }

@@ -21,7 +21,7 @@ final class SettingsScreen extends Screen {
     private TextView vClock;
     private TextView vSnooze;
     private TextView vSilence;
-    private TextView vVibrate;
+    private View vVibrate;
     private TextView vAccess;
 
     SettingsScreen(MainActivity a) {
@@ -49,10 +49,13 @@ final class SettingsScreen extends Screen {
             Store.setSilenceMin(a, next(SILENCE, Store.silenceMin(a)));
             render();
         });
-        vVibrate = setting(col, "Vibrate", v -> {
+        TextView vibrate = setting(col, "Vibrate", v -> {
             Store.setVibrate(a, !Store.vibrate(a));
             render();
         });
+
+        vVibrate = Kit.toggle(a, Store.vibrate(a));
+        ((LinearLayout) vibrate.getParent()).addView(vVibrate);
 
         vAccess = setting(col, "Ring screen", v -> requestAccess(a));
 
@@ -61,6 +64,7 @@ final class SettingsScreen extends Screen {
         col.addView(about);
 
         render();
+        Kit.group(col);
         return Ui.scroll(a, col);
     }
 
@@ -112,7 +116,7 @@ final class SettingsScreen extends Screen {
         vClock.setText(CLOCKS[Store.clockMode(a)]);
         vSnooze.setText(Store.snoozeMin(a) + " min");
         vSilence.setText(Store.silenceMin(a) + " min");
-        vVibrate.setText(Store.vibrate(a) ? "On" : "Off");
+        vVibrate.setBackground(Kit.switchDrawable(Store.vibrate(a)));
         vAccess.setText(missingAccess(a) == null ? "Ready" : "Allow");
     }
 }
