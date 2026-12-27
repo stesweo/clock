@@ -19,7 +19,6 @@ final class Ui {
         t.setTextColor(color);
         t.setIncludeFontPadding(false);
         t.setTypeface(Theme.font);
-        if (color == Theme.text) t.setShadowLayer(Theme.dp(3), 0, 0, (color & 0xFFFFFF) | 0x80000000);
         return t;
     }
 
@@ -54,9 +53,9 @@ final class Ui {
 
     /** Small boxed ON/OFF indicator, solid when on. */
     static void flag(TextView t, boolean on) {
-        t.setText(on ? "ON" : "OFF");
+        t.setText(on ? "On" : "Off");
         t.setTextColor(on ? Theme.onAccent : Theme.dim);
-        t.setBackground(Theme.shape(on ? Theme.accent : 0, Theme.dim, on ? 0 : 1, 3));
+        t.setBackground(new Frame(on ? Theme.accent : Theme.cardHi, 0, 0, Theme.dp(12)));
         t.setPadding(Theme.dp(6), Theme.dp(4), Theme.dp(6), Theme.dp(4));
     }
 

@@ -30,8 +30,8 @@ import java.util.Calendar;
 public class RingActivity extends AppCompatActivity {
     // Always the backlit palette, whatever the app theme: a ring screen should not glare.
     private static final int BLACK = 0xFF000000;
-    private static final int GLOW = 0xFF6EFAE1;
-    private static final int FADED = 0xFF43B8A6;
+    private static final int GLOW = 0xFFFFFFFF;
+    private static final int FADED = 0xFF98989F;
 
     /** Ignore OK right after appearing, so a press meant for another app does not dismiss. */
     private static final long OK_GUARD_MS = 700;
@@ -170,7 +170,7 @@ public class RingActivity extends AppCompatActivity {
     private void button(LinearLayout parent, String label, String key, boolean solid, String action) {
         LinearLayout b = Ui.column(this);
         b.setGravity(Gravity.CENTER);
-        b.setBackground(Theme.shape(solid ? GLOW : BLACK, FADED, solid ? 0 : 2, 30));
+        b.setBackground(new Frame(solid ? GLOW : 0xFF3A3A3C, 0, 0, Theme.dp(29)));
         TextView t = Ui.text(this, label, 20, solid ? BLACK : GLOW);
         t.setLetterSpacing(0.1f);
         TextView k = Ui.text(this, key, 10, solid ? BLACK : FADED);

@@ -35,7 +35,7 @@ final class AlarmsScreen extends Screen {
 
     @Override
     String hint() {
-        return "OK: edit    0: on/off    < >: tabs";
+        return "";
     }
 
     private void refresh() {
@@ -45,37 +45,83 @@ final class AlarmsScreen extends Screen {
 
         list.removeAllViews();
 
-        list.addView(new Dial(a, 200), new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Theme.dp(200)));
+        list.addView(new Dial(a, 228), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Theme.dp(228)));
 
         if (SettingsScreen.missingAccess(a) != null) {
             LinearLayout warn = Ui.row(a, true);
             warn.setTag(-3);
-            warn.addView(Ui.text(a, "! ALLOW RING SCREEN", 14, Theme.error));
+            warn.addView(Ui.text(a, "! Allow ring screen", 14, Theme.error));
             warn.setOnClickListener(v -> SettingsScreen.requestAccess(a));
             list.addView(warn, Ui.rowLp());
         }
 
-        LinearLayout add = Ui.row(a, true);
-        add.setTag(-1);
-        add.addView(Ui.text(a, "+ NEW ALARM", 15, Theme.accent));
-        add.setOnClickListener(v -> a.push(new AlarmEditScreen(a, null)));
-        list.addView(add, Ui.rowLp());
-
-        View target = add;
         List<Alarm> alarms = Store.alarms(a);
+        Alarm next = null;
+        long now = System.currentTimeMillis(), soonest = Long.MAX_VALUE;
         for (Alarm al : alarms) {
+            long t = al.enabled ? al.nextTrigger(now) : -1;
+            if (t > 0 && t < soonest) {
+                soonest = t;
+                next = al;
+            }
+        }
+        View target = null;
+        if (next != null) {
+            View card = nextCard(next);
+            list.addView(card, Ui.rowLp());
+            target = card;
+        }
+        for (Alarm al : alarms) {
+            if (next != null && al.id == next.id) continue; // already on the card
             View r = alarmRow(al);
             list.addView(r, Ui.rowLp());
-            if (focusId == al.id || (focusId == -2 && target == add)) target = r;
+            if (focusId == al.id || target == null) target = r;
         }
-        if (alarms.isEmpty()) {
-            TextView empty = Ui.text(a, "No alarms yet", 13, Theme.dim);
-            empty.setPadding(Theme.dp(4), Theme.dp(12), 0, 0);
-            list.addView(empty);
-            target = add;
-        }
+
+        LinearLayout add = Ui.row(a, true);
+        add.setTag(-1);
+        add.addView(Ui.text(a, "+ New alarm", 15, Theme.text));
+        add.setOnClickListener(v -> a.push(new AlarmEditScreen(a, null)));
+        list.addView(add, Ui.rowLp());
+        if (target == null || focusId == -1) target = add;
         target.requestFocus();
+    }
+
+    /** The alarm that rings next, as a card under the clock face. */
+    private View nextCard(final Alarm al) {
+        LinearLayout r = Ui.row(a, true);
+        r.setTag(al.id);
+        r.setPadding(Theme.dp(14), Theme.dp(9), Theme.dp(14), Theme.dp(9));
+        boolean is24 = Fmt.is24(a);
+
+        LinearLayout left = Ui.column(a);
+        TextView label = Ui.text(a, al.name.isEmpty() ? "Next alarm" : "Next alarm \u00B7 " + al.name,
+                12, Theme.dim);
+        label.setSingleLine(true);
+        label.setEllipsize(TextUtils.TruncateAt.END);
+        left.addView(label);
+        TextView time = Ui.text(a, Fmt.two(is24 ? al.hour : Fmt.h12(al.hour)) + ":" + Fmt.two(al.minute)
+                + (is24 ? "" : al.hour < 12 ? " AM" : " PM"), 30, Theme.text);
+        time.setPadding(0, Theme.dp(5), 0, 0);
+        left.addView(time);
+        r.addView(left, Ui.weight(1f));
+
+        TextView on = Ui.text(a, "On", 15, Theme.text);
+        on.setPadding(Theme.dp(10), Theme.dp(8), 0, Theme.dp(8));
+        on.setOnClickListener(v -> toggle(al));
+        r.addView(on);
+
+        r.setOnClickListener(v -> a.push(new AlarmEditScreen(a, al)));
+        r.setOnKeyListener((v, k, e) -> {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0
+                    && k == KeyEvent.KEYCODE_0) {
+                toggle(al);
+                return true;
+            }
+            return false;
+        });
+        return r;
     }
 
     private View alarmRow(final Alarm al) {
@@ -107,7 +153,7 @@ final class AlarmsScreen extends Screen {
         left.addView(time);
 
         // Day indicators, lit like a watch: M T W T F S S, or ONCE
-        SpannableStringBuilder sb = new SpannableStringBuilder(al.days == 0 ? "ONCE" : "M T W T F S S");
+        SpannableStringBuilder sb = new SpannableStringBuilder(al.days == 0 ? "Once" : "M T W T F S S");
         if (al.days != 0) {
             for (int i = 0; i < 7; i++) {
                 if ((al.days & (1 << i)) == 0) {

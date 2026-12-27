@@ -18,11 +18,9 @@
         android:autoSizeTextType="uniform"
         android:autoSizeMinTextSize="12dp"
         android:autoSizeMaxTextSize="96dp"
-        android:textColor="#6EFAE1"
-        android:shadowColor="#8C6EFAE1"
-        android:shadowRadius="12"
-        android:fontFamily="monospace"
-        android:textStyle="bold" />
+        android:textColor="#FFFFFF"
+        android:fontFamily="sans-serif-medium"
+        android:textStyle="normal" />
     <TextClock
         android:id="@+id/minutes"
         android:layout_width="match_parent"
@@ -34,9 +32,9 @@
         android:autoSizeTextType="uniform"
         android:autoSizeMinTextSize="12dp"
         android:autoSizeMaxTextSize="96dp"
-        android:textColor="#43B8A6"
-        android:fontFamily="monospace"
-        android:textStyle="bold" />
+        android:textColor="#98989F"
+        android:fontFamily="sans-serif-medium"
+        android:textStyle="normal" />
     <ImageView
         android:id="@+id/date"
         android:layout_width="wrap_content"
