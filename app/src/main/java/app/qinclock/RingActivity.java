@@ -30,8 +30,8 @@ import java.util.Calendar;
 public class RingActivity extends AppCompatActivity {
     // Always the backlit palette, whatever the app theme: a ring screen should not glare.
     private static final int BLACK = 0xFF000000;
-    private static final int GLOW = 0xFF6EFAE1;
-    private static final int FADED = 0xFF43B8A6;
+    private static final int GLOW = 0xFFC7C7CC;
+    private static final int FADED = 0xFF7C7C80;
 
     /** Ignore OK right after appearing, so a press meant for another app does not dismiss. */
     private static final long OK_GUARD_MS = 700;

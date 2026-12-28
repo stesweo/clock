@@ -76,6 +76,8 @@ public class MainActivity extends AppCompatActivity {
 
         tabBar = new LinearLayout(this);
         tabBar.setOrientation(LinearLayout.HORIZONTAL);
+        tabBar.setBackground(Theme.card());
+        tabBar.setPadding(Theme.dp(3), Theme.dp(3), Theme.dp(3), Theme.dp(3));
         for (int i = 0; i < TABS.length; i++) {
             final int idx = i;
             TextView t = Ui.text(this, TABS[i], 12, Theme.dim);
@@ -95,7 +97,6 @@ public class MainActivity extends AppCompatActivity {
         hint = Ui.text(this, "", 11, Theme.dim);
         hint.setGravity(android.view.Gravity.CENTER);
         hint.setPadding(Theme.dp(2), Theme.dp(4), Theme.dp(2), Theme.dp(4));
-        hint.setBackground(Theme.shape(0, Theme.line, 1, 4));
 
         root.addView(tabBar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -179,6 +180,10 @@ public class MainActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         boolean sub = s.sub();
+        boolean listed = !sub && (cur == 0 || cur == 3 || cur == 4);
+        content.setBackground(listed ? Theme.card() : null);
+        int inset = listed ? Theme.dp(3) : 0;
+        content.setPadding(inset, inset, inset, inset);
         tabBar.setVisibility(sub ? View.GONE : View.VISIBLE);
         title.setVisibility(sub ? View.VISIBLE : View.GONE);
         if (sub) {

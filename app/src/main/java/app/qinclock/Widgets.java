@@ -34,7 +34,7 @@ public final class Widgets {
     private Widgets() {}
 
     private static final String NEW_DAY = "app.qinclock.WIDGET_NEW_DAY";
-    private static final int TEXT = 0xFF6EFAE1, DIM = 0xFF43B8A6;
+    private static final int TEXT = 0xFFC7C7CC, DIM = 0xFF7C7C80;
 
     private abstract static class Base extends AppWidgetProvider {
         @Override
@@ -59,7 +59,7 @@ public final class Widgets {
         boolean h24 = Fmt.is24(c);
         String date = new SimpleDateFormat("EEE d MMM", Locale.US).format(new Date()).toUpperCase(Locale.US);
         String next = nextAlarm(c);
-        Typeface font = c.getResources().getFont(R.font.cascadia);
+        Typeface font = c.getResources().getFont(R.font.sf_regular);
 
         // Large: "08:02", with AM/PM small and dim.
         RemoteViews large = views(c, R.layout.widget_large);

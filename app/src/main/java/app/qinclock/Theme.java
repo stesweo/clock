@@ -19,17 +19,20 @@ import com.google.android.material.color.MaterialColors;
 final class Theme {
     private Theme() {}
 
+    static final int CARD = 0xFF141416;
+
     static int surface, card, cardHi, text, dim, accent, onAccent, accentCont, onAccentCont, error;
     /** Idle frames and unlit ticks. */
-    static final int line = 0xFF1B6E62;
+    static final int line = 0xFF3A3A3C;
     private static float density = 2f;
-    /** Cascadia Mono Bold, bundled in res/font (SIL Open Font License, see assets/OFL.txt). */
-    static Typeface font = Typeface.DEFAULT_BOLD;
+    /** SF Pro Display, from res/font. */
+    static Typeface font = Typeface.DEFAULT, bold = Typeface.DEFAULT_BOLD;
 
     static void init(Context c) {
         density = c.getResources().getDisplayMetrics().density;
-        if (font == Typeface.DEFAULT_BOLD) {
-            font = c.getResources().getFont(R.font.cascadia);
+        if (font == Typeface.DEFAULT) {
+            font = c.getResources().getFont(R.font.sf_regular);
+            bold = c.getResources().getFont(R.font.sf_semibold);
         }
         surface = col(c, com.google.android.material.R.attr.colorSurface);
         card = col(c, com.google.android.material.R.attr.colorSurfaceContainerHigh);
@@ -65,9 +68,25 @@ final class Theme {
         return Math.round(v * density);
     }
 
-    /** A cut-corner panel. */
+    static Drawable card() {
+        return new Frame(CARD, 0, 0, dp(14));
+    }
+
+    /**
+     * A rounded panel. Layers of grey do the work of borders: an idle frame ([line]) becomes a
+     * card, a cursor frame ([text]) becomes a lighter fill. Other outlines are kept.
+     */
     static Drawable shape(int fill, int stroke, float strokeDp, float cutDp) {
-        return new Frame(fill, stroke, dp(strokeDp), dp(Math.min(cutDp * 2f, 14f)));
+        if (stroke == line) {
+            if (fill == surface) fill = CARD;
+            strokeDp = 0;
+        } else if (stroke == text) {
+            if (fill == 0) fill = 0x1CFFFFFF;       // drawn over content, so see-through
+            else if (fill == surface) fill = cardHi;
+            strokeDp = 0;
+        }
+        float radius = cutDp >= 7 ? 11 : cutDp >= 4 ? 8 : 6;
+        return new Frame(fill, stroke, dp(strokeDp), dp(radius));
     }
 
     /** Terminal panel; a bright heavy frame marks the D-pad cursor. */
