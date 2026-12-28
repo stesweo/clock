@@ -66,6 +66,7 @@ public class MainActivity extends AppCompatActivity {
         date = Ui.text(this, Fmt.date(), 11, Theme.dim);
         top.addView(date, Ui.weight(1f));
         now = new Digits(this, 28, Theme.text);
+        now.smallSeconds();
         top.addView(now);
         amPm = Ui.text(this, "", 10, Theme.text);
         amPm.setPadding(Theme.dp(3), 0, 0, 0);

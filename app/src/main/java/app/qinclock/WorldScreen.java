@@ -95,6 +95,7 @@ final class WorldScreen extends Screen {
         r.addView(left, Ui.weight(1f));
 
         final Digits timeTv = new Digits(a, 20, Theme.text);
+        timeTv.smallSeconds();
         r.addView(timeTv);
         final TextView apTv = Ui.text(a, "", 10, Theme.text);
         apTv.setPadding(Theme.dp(3), 0, 0, 0);

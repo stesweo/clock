@@ -13,6 +13,7 @@ final class Digits extends View {
     private final float height;
     private String text = "";
     private int color;
+    private boolean smallSeconds;
 
     Digits(Context c, float heightDp, int color) {
         super(c);
@@ -20,6 +21,23 @@ final class Digits extends View {
         this.color = color;
         paint.setTypeface(Theme.font);
         paint.setFontFeatureSettings("tnum");
+    }
+
+    /** For a clock time "HH:mm:ss": draws ":ss" at half size in the dimmer grey. */
+    void smallSeconds() {
+        smallSeconds = true;
+    }
+
+    /** How much of the text is drawn large. */
+    private int cut() {
+        return smallSeconds && text.length() == 8 ? 5 : text.length();
+    }
+
+    private float width(float size) {
+        paint.setTextSize(size / 2);
+        float small = paint.measureText(text.substring(cut()));
+        paint.setTextSize(size);
+        return paint.measureText(text.substring(0, cut())) + small;
     }
 
     void setText(String s) {
@@ -40,22 +58,30 @@ final class Digits extends View {
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        paint.setTextSize(height / CAP);
-        int w = (int) Math.ceil(paint.measureText(text)) + Theme.dp(8) + getPaddingLeft() + getPaddingRight();
+        int w = (int) Math.ceil(width(height / CAP)) + Theme.dp(8) + getPaddingLeft() + getPaddingRight();
         int h = (int) Math.ceil(height) + Theme.dp(8) + getPaddingTop() + getPaddingBottom();
         setMeasuredDimension(resolveSize(w, wSpec), resolveSize(h, hSpec));
     }
 
     @Override
     protected void onDraw(Canvas c) {
-        paint.setTextSize(height / CAP);
+        float size = height / CAP;
         float room = getWidth() - getPaddingLeft() - getPaddingRight() - Theme.dp(8);
-        float w = paint.measureText(text);
-        if (w > room && w > 0) paint.setTextSize(paint.getTextSize() * room / w);
+        float w = width(size);
+        if (w > room && w > 0) {
+            size *= room / w;
+            w = room;
+        }
+        paint.setTextAlign(Paint.Align.LEFT);
+        float x = getPaddingLeft() + (getWidth() - getPaddingLeft() - getPaddingRight() - w) / 2f;
+        float y = getPaddingTop() + Theme.dp(4) + (height + size * CAP) / 2f;
+        String main = text.substring(0, cut());
+        paint.setTextSize(size);
         paint.setColor(color);
-        paint.setTextAlign(Paint.Align.CENTER);
-        float x = getPaddingLeft() + (getWidth() - getPaddingLeft() - getPaddingRight()) / 2f;
-        float y = getPaddingTop() + Theme.dp(4) + (height + paint.getTextSize() * CAP) / 2f;
-        c.drawText(text, x, y, paint);
+        c.drawText(main, x, y, paint);
+        float mainWidth = paint.measureText(main);
+        paint.setTextSize(size / 2);
+        paint.setColor(Theme.dim);
+        c.drawText(text.substring(cut()), x + mainWidth, y, paint);
     }
 }
