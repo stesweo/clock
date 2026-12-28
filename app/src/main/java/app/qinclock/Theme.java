@@ -19,7 +19,9 @@ import com.google.android.material.color.MaterialColors;
 final class Theme {
     private Theme() {}
 
-    static final int CARD = 0xFF141416;
+    static final int CARD = 0xFF000000;
+    /** The one faint grey at rest: search and text fields, symbol tiles. */
+    static final int FIELD = 0xFF141416;
 
     static int surface, card, cardHi, text, dim, accent, onAccent, accentCont, onAccentCont, error;
     /** Idle frames and unlit ticks. */
@@ -31,8 +33,8 @@ final class Theme {
     static void init(Context c) {
         density = c.getResources().getDisplayMetrics().density;
         if (font == Typeface.DEFAULT) {
-            font = c.getResources().getFont(R.font.sf_regular);
-            bold = c.getResources().getFont(R.font.sf_semibold);
+            font = c.getResources().getFont(R.font.sf_medium);
+            bold = c.getResources().getFont(R.font.sf_bold);
         }
         surface = col(c, com.google.android.material.R.attr.colorSurface);
         card = col(c, com.google.android.material.R.attr.colorSurfaceContainerHigh);

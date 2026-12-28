@@ -59,7 +59,7 @@ public final class Widgets {
         boolean h24 = Fmt.is24(c);
         String date = new SimpleDateFormat("EEE d MMM", Locale.US).format(new Date()).toUpperCase(Locale.US);
         String next = nextAlarm(c);
-        Typeface font = c.getResources().getFont(R.font.sf_regular);
+        Typeface font = c.getResources().getFont(R.font.sf_medium);
 
         // Large: "08:02", with AM/PM small and dim.
         RemoteViews large = views(c, R.layout.widget_large);
