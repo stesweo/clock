@@ -7,23 +7,35 @@
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="10dp">
-    <ImageView
+    <TextClock
         android:id="@+id/time"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:scaleType="centerInside" />
+        android:textColor="#E5E5EA"
+        android:fontFamily="sans-serif"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:gravity="center"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="12dp"
+        android:autoSizeMaxTextSize="56dp"
+        android:textStyle="bold" />
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:gravity="end"
         android:orientation="vertical">
-    <ImageView
+    <TextClock
         android:id="@+id/date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:scaleType="centerInside" />
+        android:textColor="#7C7C80"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textSize="14dp" />
     <LinearLayout
         android:id="@+id/alarm"
         android:layout_width="wrap_content"
@@ -41,10 +53,16 @@
             android:contentDescription="@string/alarm"
             android:src="@drawable/ic_alarm"
             android:tint="#C7C7CC" />
-        <ImageView
+        <TextView
             android:id="@+id/alarm_time"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+        android:textColor="#E5E5EA"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textSize="13dp"
+        android:textStyle="normal" />
     </LinearLayout>
     </LinearLayout>
 </LinearLayout>
