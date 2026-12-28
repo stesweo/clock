@@ -220,7 +220,6 @@ final class AlarmEditScreen extends Screen {
         renderTime();
         renderDays();
         renderEnabled();
-        Kit.group(col);
         return Ui.scroll(a, col);
     }
 
@@ -372,7 +371,6 @@ final class AlarmEditScreen extends Screen {
         });
         d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         d.show();
-        d.getWindow().setBackgroundDrawable(new Frame(Theme.card, 0, 0, Theme.dp(16)));
         Theme.applyFont(d.getWindow().getDecorView());
         in.requestFocus();
     }

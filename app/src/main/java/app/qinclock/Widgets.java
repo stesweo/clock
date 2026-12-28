@@ -26,15 +26,15 @@ import java.util.Locale;
 
 /**
  * The three home screen widgets. The time is a TextClock, which the launcher ticks itself. The
- * launcher can't load this app's font, so the TextClock uses the system sans, while the date
- * and alarm time are drawn here as images in Inter. They are redrawn when an alarm or the
+ * launcher can't load this app's font, so the TextClock uses the system monospace, while the date
+ * and alarm time are drawn here as images in Cascadia Mono. They are redrawn when an alarm or the
  * clock settings change, and at midnight by an alarm that doesn't wake the phone.
  */
 public final class Widgets {
     private Widgets() {}
 
     private static final String NEW_DAY = "app.qinclock.WIDGET_NEW_DAY";
-    private static final int TEXT = 0xFFFFFFFF, DIM = 0xFF98989F;
+    private static final int TEXT = 0xFF6EFAE1, DIM = 0xFF43B8A6;
 
     private abstract static class Base extends AppWidgetProvider {
         @Override
@@ -59,7 +59,7 @@ public final class Widgets {
         boolean h24 = Fmt.is24(c);
         String date = new SimpleDateFormat("EEE d MMM", Locale.US).format(new Date()).toUpperCase(Locale.US);
         String next = nextAlarm(c);
-        Typeface font = c.getResources().getFont(R.font.inter);
+        Typeface font = c.getResources().getFont(R.font.cascadia);
 
         // Large: "08:02", with AM/PM small and dim.
         RemoteViews large = views(c, R.layout.widget_large);

@@ -18,9 +18,11 @@
         android:autoSizeTextType="uniform"
         android:autoSizeMinTextSize="12dp"
         android:autoSizeMaxTextSize="96dp"
-        android:textColor="#FFFFFF"
-        android:fontFamily="sans-serif-medium"
-        android:textStyle="normal" />
+        android:textColor="#6EFAE1"
+        android:shadowColor="#8C6EFAE1"
+        android:shadowRadius="12"
+        android:fontFamily="monospace"
+        android:textStyle="bold" />
     <ImageView
         android:id="@+id/date"
         android:layout_width="wrap_content"
@@ -30,7 +32,7 @@
         android:layout_width="180dp"
         android:layout_height="1dp"
         android:layout_marginTop="6dp"
-        android:background="#38383A"
+        android:background="#1B6E62"
         android:importantForAccessibility="no" />
     <LinearLayout
         android:id="@+id/alarm"
@@ -45,7 +47,7 @@
             android:layout_marginEnd="6dp"
             android:contentDescription="@string/alarm"
             android:src="@drawable/ic_alarm"
-            android:tint="#FFFFFF" />
+            android:tint="#6EFAE1" />
         <ImageView
             android:id="@+id/alarm_time"
             android:layout_width="wrap_content"

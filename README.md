@@ -57,7 +57,7 @@ Setup tab: Dark / Light / System.
 - English strings are hardcoded to keep the app small.
 - Android 14+ may ask you to allow full-screen notifications for the ring screen.
 
-The font is Inter by Rasmus Andersson, under the SIL Open Font License (`app/src/main/assets/OFL.txt`).
+The font is Cascadia Mono by Microsoft, under the SIL Open Font License (`app/src/main/assets/OFL.txt`).
 
 Three home screen widgets: 4 × 2 (time, date, next alarm), a 4 × 1 strip and a
 2 × 2 square. Tapping one opens the app.

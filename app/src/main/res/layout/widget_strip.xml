@@ -18,9 +18,11 @@
         android:autoSizeTextType="uniform"
         android:autoSizeMinTextSize="12dp"
         android:autoSizeMaxTextSize="56dp"
-        android:textColor="#FFFFFF"
-        android:fontFamily="sans-serif-medium"
-        android:textStyle="normal" />
+        android:textColor="#6EFAE1"
+        android:shadowColor="#8C6EFAE1"
+        android:shadowRadius="12"
+        android:fontFamily="monospace"
+        android:textStyle="bold" />
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -45,7 +47,7 @@
             android:layout_marginEnd="6dp"
             android:contentDescription="@string/alarm"
             android:src="@drawable/ic_alarm"
-            android:tint="#FFFFFF" />
+            android:tint="#6EFAE1" />
         <ImageView
             android:id="@+id/alarm_time"
             android:layout_width="wrap_content"

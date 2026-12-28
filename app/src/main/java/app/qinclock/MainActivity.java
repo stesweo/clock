@@ -1,6 +1,9 @@
 package app.qinclock;
 
+import android.os.SystemClock;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,24 +14,40 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayDeque;
+import java.util.Calendar;
 
 /**
- * Single-activity shell: a content frame, a key-hint line and a bottom bar. Navigation is
+ * Single-activity shell: a tab strip, a content frame and a key-hint line. Navigation is
  * D-pad first: Left/Right switch tabs, Up/Down move the focus cursor, OK activates, Back
  * goes up one level.
  */
 public class MainActivity extends AppCompatActivity {
-    private static final int TABS = 5;
-    /** Screen numbers (see create) in the order they sit on the bottom bar. */
-    private static final int[] ORDER = {3, 0, 2, 1, 4};
+    private static final String[] TABS = {"ALM", "TMR", "STW", "WLD", "SET"};
 
-    private final Screen[] tabs = new Screen[TABS];
+    private final Screen[] tabs = new Screen[TABS.length];
+    private final TextView[] tabViews = new TextView[TABS.length];
     private final ArrayDeque<Screen> stack = new ArrayDeque<>();
 
     private FrameLayout content;
-    private NavBar nav;
+    private LinearLayout tabBar;
     private TextView title;
     private TextView hint;
+    private TextView date;
+    private TextView amPm;
+    private Digits now;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable clockTick = new Runnable() {
+        @Override
+        public void run() {
+            Calendar t = Calendar.getInstance();
+            date.setText(Fmt.date());
+            now.setText(Fmt.digits(MainActivity.this, t));
+            amPm.setText(Fmt.is24(MainActivity.this) ? "" : t.get(Calendar.AM_PM) == Calendar.AM ? "AM" : "PM");
+            // Tick on uptime seconds, as Android's own clocks do, so both change together.
+            handler.postAtTime(this, (SystemClock.uptimeMillis() / 1000 + 1) * 1000);
+        }
+    };
     private int cur;
     private Screen shown;
     private boolean resumed;
@@ -38,39 +57,55 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(b);
         Theme.init(this);
 
-        LinearLayout screen = new LinearLayout(this);
-        screen.setOrientation(LinearLayout.VERTICAL);
-        screen.setBackgroundColor(Theme.surface);
-
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(Theme.dp(10), Theme.dp(8), Theme.dp(10), Theme.dp(2));
+        root.setPadding(Theme.dp(8), Theme.dp(6), Theme.dp(8), Theme.dp(4));
 
-        title = Ui.text(this, "", 24, Theme.text);
-        title.setPadding(Theme.dp(4), Theme.dp(2), 0, Theme.dp(8));
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        date = Ui.text(this, Fmt.date(), 11, Theme.dim);
+        top.addView(date, Ui.weight(1f));
+        now = new Digits(this, 28, Theme.text);
+        top.addView(now);
+        amPm = Ui.text(this, "", 10, Theme.text);
+        amPm.setPadding(Theme.dp(3), 0, 0, 0);
+        top.addView(amPm);
+        top.setPadding(Theme.dp(2), 0, Theme.dp(2), Theme.dp(4));
+        root.addView(top, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        tabBar = new LinearLayout(this);
+        tabBar.setOrientation(LinearLayout.HORIZONTAL);
+        for (int i = 0; i < TABS.length; i++) {
+            final int idx = i;
+            TextView t = Ui.text(this, TABS[i], 12, Theme.dim);
+            t.setGravity(android.view.Gravity.CENTER);
+            t.setPadding(0, Theme.dp(6), 0, Theme.dp(6));
+            t.setOnClickListener(v -> showTab(idx));
+            tabBar.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            tabViews[i] = t;
+        }
+
+        title = Ui.text(this, "", 16, Theme.accent);
+        title.setPadding(Theme.dp(4), Theme.dp(6), 0, Theme.dp(6));
+        title.setVisibility(View.GONE);
 
         content = new FrameLayout(this);
 
-        hint = Ui.text(this, "", 10, Theme.dim);
+        hint = Ui.text(this, "", 11, Theme.dim);
         hint.setGravity(android.view.Gravity.CENTER);
-        hint.setPadding(Theme.dp(2), Theme.dp(3), Theme.dp(2), Theme.dp(3));
+        hint.setPadding(Theme.dp(2), Theme.dp(4), Theme.dp(2), Theme.dp(4));
+        hint.setBackground(Theme.shape(0, Theme.line, 1, 4));
 
+        root.addView(tabBar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(title, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(content, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         root.addView(hint, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        screen.addView(root, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-
-        nav = new NavBar(this, new int[]{R.drawable.nav_globe, R.drawable.nav_alarm, R.drawable.nav_watch,
-                R.drawable.nav_timer, R.drawable.nav_gear},
-                new String[]{"World Clock", "Alarms", "Stopwatch", "Timers", "Settings"},
-                Theme.font, at -> showTab(ORDER[at]));
-        screen.addView(nav, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        setContentView(screen);
+        setContentView(root);
 
         showTab(b != null ? b.getInt("tab", 0) : 0);
     }
@@ -85,22 +120,20 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        handler.removeCallbacks(clockTick);
+        clockTick.run();
         if (shown != null) shown.show();
     }
 
     @Override
     protected void onPause() {
         resumed = false;
+        handler.removeCallbacks(clockTick);
         if (shown != null) shown.hide();
         super.onPause();
     }
 
     // ---- navigation ------------------------------------------------------------------------
-
-    private static int place(int screen) {
-        for (int i = 0; i < TABS; i++) if (ORDER[i] == screen) return i;
-        return 0;
-    }
 
     private Screen create(int i) {
         switch (i) {
@@ -135,10 +168,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     void refreshHint() {
-        if (shown == null) return;
-        String text = shown.hint();
-        hint.setText(text);
-        hint.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        if (shown != null) hint.setText(shown.hint());
     }
 
     private void present(Screen s) {
@@ -149,16 +179,21 @@ public class MainActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         boolean sub = s.sub();
-        nav.setVisibility(sub ? View.GONE : View.VISIBLE);
-        // The alarm list is headed by the clock face, so it needs no title.
-        boolean named = sub || cur != 0;
-        title.setVisibility(named ? View.VISIBLE : View.GONE);
+        tabBar.setVisibility(sub ? View.GONE : View.VISIBLE);
+        title.setVisibility(sub ? View.VISIBLE : View.GONE);
         if (sub) {
             title.setText(s.title());
         } else {
-            title.setText(new String[]{"Alarms", "Timers", "Stopwatch", "World Clock", "Settings"}[cur]);
-            nav.select(place(cur));
+            for (int i = 0; i < TABS.length; i++) {
+                boolean sel = i == cur;
+                tabViews[i].setTextColor(sel ? Theme.onAccentCont : Theme.dim);
+                tabViews[i].setBackground(sel ? Theme.shape(Theme.accentCont, Theme.text, 1, 4) : null);
+            }
         }
+        // The alarm list has the dial, so the small header clock would only repeat it.
+        int small = !sub && cur == 0 ? View.INVISIBLE : View.VISIBLE;
+        now.setVisibility(small);
+        amPm.setVisibility(small);
         refreshHint();
         if (resumed) s.show();
         s.focusFirst();
@@ -170,13 +205,13 @@ public class MainActivity extends AppCompatActivity {
         if (stack.isEmpty() && e.getRepeatCount() == 0) {
             switch (code) {
                 case KeyEvent.KEYCODE_DPAD_LEFT:
-                    showTab(ORDER[(place(cur) + TABS - 1) % TABS]);
+                    showTab((cur + TABS.length - 1) % TABS.length);
                     return true;
                 case KeyEvent.KEYCODE_DPAD_RIGHT:
-                    showTab(ORDER[(place(cur) + 1) % TABS]);
+                    showTab((cur + 1) % TABS.length);
                     return true;
                 case KeyEvent.KEYCODE_MENU:
-                    showTab(4);
+                    showTab(TABS.length - 1);
                     return true;
                 default:
                     break;

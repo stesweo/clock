@@ -19,6 +19,7 @@ final class Ui {
         t.setTextColor(color);
         t.setIncludeFontPadding(false);
         t.setTypeface(Theme.font);
+        if (color == Theme.text) t.setShadowLayer(Theme.dp(3), 0, 0, (color & 0xFFFFFF) | 0x80000000);
         return t;
     }
 
@@ -51,33 +52,12 @@ final class Ui {
         return l;
     }
 
-    /** The on/off switch of an alarm. */
+    /** Small boxed ON/OFF indicator, solid when on. */
     static void flag(TextView t, boolean on) {
-        t.setText("");
-        t.setContentDescription(on ? "On" : "Off");
-        t.setWidth(Theme.dp(36));
-        t.setHeight(Theme.dp(21));
-        t.setBackground(Kit.switchDrawable(on));
-    }
-
-    /** A round touch button; the keys do the same, so it never takes the cursor. */
-    static TextView round(Context c, String label, boolean solid, Runnable action) {
-        TextView t = text(c, label, 13, solid ? Theme.onAccent : Theme.text);
-        t.setGravity(Gravity.CENTER);
-        t.setBackground(new Frame(solid ? Theme.text : Theme.cardHi, 0, 0, Theme.dp(34)));
-        t.setOnClickListener(v -> action.run());
-        t.setFocusable(false);
-        return t;
-    }
-
-    /** Two round buttons at opposite ends of a row. */
-    static LinearLayout pair(Context c, TextView left, TextView right) {
-        LinearLayout l = new LinearLayout(c);
-        l.setPadding(Theme.dp(14), Theme.dp(12), Theme.dp(14), 0);
-        l.addView(left, new LinearLayout.LayoutParams(Theme.dp(68), Theme.dp(68)));
-        l.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f));
-        l.addView(right, new LinearLayout.LayoutParams(Theme.dp(68), Theme.dp(68)));
-        return l;
+        t.setText(on ? "ON" : "OFF");
+        t.setTextColor(on ? Theme.onAccent : Theme.dim);
+        t.setBackground(Theme.shape(on ? Theme.accent : 0, Theme.dim, on ? 0 : 1, 3));
+        t.setPadding(Theme.dp(6), Theme.dp(4), Theme.dp(6), Theme.dp(4));
     }
 
     static ScrollView scroll(Context c, View content) {

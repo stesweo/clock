@@ -18,12 +18,11 @@ import java.util.Locale;
  */
 final class StopwatchScreen extends Screen {
     private static final int MAX_LAPS = 50;
-    private static final int SHOWN_LAPS = 4;
+    private static final int SHOWN_LAPS = 6;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Digits disp;
     private LinearLayout lapBox;
-    private TextView left, right;
     private boolean ticking;
 
     private final Runnable tick = new Runnable() {
@@ -48,19 +47,9 @@ final class StopwatchScreen extends Screen {
         col.addView(disp, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        left = Ui.round(a, "Reset", false, () -> {
-            if (Store.swState(a) == 1) lap();
-            else if (Store.swState(a) == 2) reset();
-        });
-        right = Ui.round(a, "Start", true, this::toggle);
-        col.addView(Ui.pair(a, left, right));
-
         lapBox = Ui.column(a);
-        lapBox.setPadding(Theme.dp(12), Theme.dp(8), Theme.dp(12), Theme.dp(8));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = Theme.dp(10);
-        col.addView(lapBox, lp);
+        lapBox.setPadding(Theme.dp(4), Theme.dp(14), Theme.dp(4), 0);
+        col.addView(lapBox);
         col.setOnClickListener(v -> toggle());
         return col;
     }
@@ -157,12 +146,8 @@ final class StopwatchScreen extends Screen {
     }
 
     private void renderLaps() {
-        int state = Store.swState(a);
-        left.setText(state == 1 ? "Lap" : "Reset");
-        right.setText(state == 1 ? "Stop" : "Start");
         lapBox.removeAllViews();
         List<Long> laps = Store.swLaps(a);
-        lapBox.setBackground(laps.isEmpty() ? null : new Frame(Theme.card, 0, 0, Theme.dp(12)));
         int from = Math.max(0, laps.size() - SHOWN_LAPS);
         for (int i = laps.size() - 1; i >= from; i--) {
             long t = laps.get(i);

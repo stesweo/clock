@@ -19,20 +19,17 @@ import com.google.android.material.color.MaterialColors;
 final class Theme {
     private Theme() {}
 
-    /** The grey laid over whatever is selected. */
-    static final int veil = 0x40909098;
-
     static int surface, card, cardHi, text, dim, accent, onAccent, accentCont, onAccentCont, error;
     /** Idle frames and unlit ticks. */
-    static final int line = 0xFF38383A;
+    static final int line = 0xFF1B6E62;
     private static float density = 2f;
-    /** Inter (SIL Open Font License, see OFL.txt in assets). */
+    /** Cascadia Mono Bold, bundled in res/font (SIL Open Font License, see assets/OFL.txt). */
     static Typeface font = Typeface.DEFAULT_BOLD;
 
     static void init(Context c) {
         density = c.getResources().getDisplayMetrics().density;
         if (font == Typeface.DEFAULT_BOLD) {
-            font = c.getResources().getFont(R.font.inter);
+            font = c.getResources().getFont(R.font.cascadia);
         }
         surface = col(c, com.google.android.material.R.attr.colorSurface);
         card = col(c, com.google.android.material.R.attr.colorSurfaceContainerHigh);
@@ -68,15 +65,9 @@ final class Theme {
         return Math.round(v * density);
     }
 
-    /** A rounded card. A stroke of [text] means "selected" and shows as grey; [line] as a plain card. */
+    /** A cut-corner panel. */
     static Drawable shape(int fill, int stroke, float strokeDp, float cutDp) {
-        float radius = dp(Math.min(cutDp * 2.5f, 15f));
-        if (stroke == text) {
-            if (fill == text) return new Frame(text, 0, 0, radius);
-            return new Frame(fill == 0 ? veil : cardHi, 0, 0, radius);
-        }
-        if (fill == 0 && stroke != line) return new Frame(0, stroke, dp(strokeDp), radius);
-        return new Frame(fill == surface && stroke == line ? card : fill, 0, 0, radius);
+        return new Frame(fill, stroke, dp(strokeDp), dp(Math.min(cutDp * 2f, 14f)));
     }
 
     /** Terminal panel; a bright heavy frame marks the D-pad cursor. */

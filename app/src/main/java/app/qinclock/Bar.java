@@ -5,7 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.View;
 
-/** A rounded progress bar. */
+/** Progress bar made of LCD blocks. */
 final class Bar extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private float fraction;
@@ -22,12 +22,15 @@ final class Bar extends View {
         }
     }
 
+    private static final int BLOCKS = 20;
+
     @Override
     protected void onDraw(Canvas c) {
-        float h = Theme.dp(6), top = (getHeight() - h) / 2f, w = getWidth();
-        paint.setColor(Theme.cardHi);
-        c.drawRoundRect(0, top, w, top + h, h / 2, h / 2, paint);
-        paint.setColor(Theme.accent);
-        if (fraction > 0) c.drawRoundRect(0, top, Math.max(h, w * fraction), top + h, h / 2, h / 2, paint);
+        float h = getHeight(), step = getWidth() / (float) BLOCKS, gap = Theme.dp(2);
+        int lit = (int) Math.ceil(fraction * BLOCKS);
+        for (int i = 0; i < BLOCKS; i++) {
+            paint.setColor(i < lit ? Theme.accent : Theme.ghost(Theme.text));
+            c.drawRect(i * step, 0, (i + 1) * step - gap, h, paint);
+        }
     }
 }

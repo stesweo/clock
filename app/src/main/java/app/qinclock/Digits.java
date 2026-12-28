@@ -5,7 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.View;
 
-/** Large numerals; shrinks to fit a narrow parent. */
+/** Large glowing monospace numerals; shrinks to fit a narrow parent. */
 final class Digits extends View {
     private static final float CAP = 0.70f; // digit height as a share of the text size
 
@@ -52,6 +52,8 @@ final class Digits extends View {
         float w = paint.measureText(text);
         if (w > room && w > 0) paint.setTextSize(paint.getTextSize() * room / w);
         paint.setColor(color);
+        if (color == Theme.text) paint.setShadowLayer(Theme.dp(5), 0, 0, (color & 0xFFFFFF) | 0x99000000);
+        else paint.clearShadowLayer();
         paint.setTextAlign(Paint.Align.CENTER);
         float x = getPaddingLeft() + (getWidth() - getPaddingLeft() - getPaddingRight()) / 2f;
         float y = getPaddingTop() + Theme.dp(4) + (height + paint.getTextSize() * CAP) / 2f;

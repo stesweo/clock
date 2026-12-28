@@ -47,7 +47,6 @@ final class CityPickerScreen extends Screen {
             });
             list.addView(r, Ui.rowLp());
         }
-        Kit.group(list);
         return Ui.scroll(a, list);
     }
 
