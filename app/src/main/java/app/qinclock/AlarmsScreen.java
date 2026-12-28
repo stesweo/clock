@@ -35,7 +35,7 @@ final class AlarmsScreen extends Screen {
 
     @Override
     String hint() {
-        return "OK: edit    0: on/off    < >: tabs";
+        return "OK: edit    0: on/off    " + Icons.LEFT + Icons.RIGHT + ": tabs";
     }
 
     private void refresh() {
@@ -58,7 +58,7 @@ final class AlarmsScreen extends Screen {
 
         LinearLayout add = Ui.row(a, true);
         add.setTag(-1);
-        add.addView(Ui.text(a, "+ New alarm", 15, Theme.accent));
+        add.addView(Ui.text(a, Icons.PLUS + "  New alarm", 15, Theme.accent));
         add.setOnClickListener(v -> a.push(new AlarmEditScreen(a, null)));
         list.addView(add, Ui.rowLp());
 

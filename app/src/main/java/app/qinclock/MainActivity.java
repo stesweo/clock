@@ -170,7 +170,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     void refreshHint() {
-        if (shown != null) hint.setText(shown.hint());
+        if (shown != null) hint.setText(Icons.of(shown.hint()));
     }
 
     private void present(Screen s) {

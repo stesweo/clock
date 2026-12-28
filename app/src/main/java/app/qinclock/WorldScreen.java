@@ -54,7 +54,7 @@ final class WorldScreen extends Screen {
 
     @Override
     String hint() {
-        return "OK: select    < >: tabs";
+        return "OK: select    " + Icons.LEFT + Icons.RIGHT + ": tabs";
     }
 
     private void refresh() {
@@ -67,7 +67,7 @@ final class WorldScreen extends Screen {
 
         LinearLayout add = Ui.row(a, true);
         add.setTag("+");
-        add.addView(Ui.text(a, "+ Add city", 15, Theme.accent));
+        add.addView(Ui.text(a, Icons.PLUS + "  Add city", 15, Theme.accent));
         add.setOnClickListener(v -> a.push(new CityPickerScreen(a)));
         list.addView(add, Ui.rowLp());
 

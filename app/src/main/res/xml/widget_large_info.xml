@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No periodic updates: TextClock ticks by itself and the app redraws when an alarm changes. -->
+<!-- No periodic updates: the app redraws them itself each minute. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_large"
-    android:previewLayout="@layout/widget_large"
+    android:previewLayout="@layout/preview_large"
     android:minWidth="250dp"
     android:minHeight="110dp"
     android:targetCellWidth="4"

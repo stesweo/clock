@@ -30,7 +30,7 @@ final class SettingsScreen extends Screen {
 
     @Override
     String hint() {
-        return "OK: change    < >: tabs";
+        return "OK: change    " + Icons.LEFT + Icons.RIGHT + ": tabs";
     }
 
     @Override
@@ -56,7 +56,7 @@ final class SettingsScreen extends Screen {
 
         vAccess = setting(col, "Ring screen", v -> requestAccess(a));
 
-        TextView about = Ui.text(a, "Clock\nOK select  Up/Down move\n< > tabs  Menu: setup", 12, Theme.dim);
+        TextView about = Ui.text(a, "Clock\nOK select  Up/Down move\n" + Icons.LEFT + Icons.RIGHT + " tabs", 12, Theme.dim);
         about.setPadding(Theme.dp(6), Theme.dp(14), 0, 0);
         col.addView(about);
 
