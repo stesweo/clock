@@ -10,7 +10,8 @@ public class FireReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         Intent s = new Intent(c, RingService.class).setAction(RingService.ACTION_RING)
                 .putExtra("type", i.getIntExtra("type", Sched.TYPE_ALARM))
-                .putExtra("id", i.getIntExtra("id", 0));
+                .putExtra("id", i.getIntExtra("id", 0))
+                .putExtra("snoozed", i.getBooleanExtra("snoozed", false));
         c.startForegroundService(s);
     }
 }

@@ -39,6 +39,9 @@ public class RingActivity extends AppCompatActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int type;
     private int id;
+    private boolean snoozed;
+    private Dial dial;
+    private TextView ampm;
     private long shownAt;
     private boolean okDown;
     private boolean backDown;
@@ -48,6 +51,7 @@ public class RingActivity extends AppCompatActivity {
         @Override
         public void run() {
             kind.setVisibility(kind.getVisibility() == View.VISIBLE ? View.INVISIBLE : View.VISIBLE);
+            if (snoozed) showTime();
             handler.postDelayed(this, 500);
         }
     };
@@ -79,8 +83,9 @@ public class RingActivity extends AppCompatActivity {
         super.onNewIntent(i);
         setIntent(i);
         int oldType = type, oldId = id;
+        boolean oldSnoozed = snoozed;
         read(i);
-        if (type != oldType || id != oldId) build();
+        if (type != oldType || id != oldId || snoozed != oldSnoozed) build();
     }
 
     @Override
@@ -99,6 +104,7 @@ public class RingActivity extends AppCompatActivity {
     private void read(Intent i) {
         type = i.getIntExtra("type", Sched.TYPE_ALARM);
         id = i.getIntExtra("id", 0);
+        snoozed = i.getBooleanExtra("snoozed", false);
         shownAt = SystemClock.elapsedRealtime();
         okDown = false;
         backDown = false;
@@ -106,17 +112,7 @@ public class RingActivity extends AppCompatActivity {
 
     private void build() {
         boolean alarm = type == Sched.TYPE_ALARM;
-        int h = 0, m = 0;
         Alarm al = alarm ? Store.alarm(this, id) : null;
-        if (al != null) {
-            h = al.hour;
-            m = al.minute;
-        } else if (alarm) {
-            Calendar now = Calendar.getInstance();
-            h = now.get(Calendar.HOUR_OF_DAY);
-            m = now.get(Calendar.MINUTE);
-        }
-        boolean is24 = Fmt.is24(this);
 
         LinearLayout col = Ui.column(this);
         col.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -141,10 +137,11 @@ public class RingActivity extends AppCompatActivity {
         title.addView(kind);
         col.addView(title, wrap(12));
 
-        Dial dial = new Dial(this, 220);
-        dial.setTime(alarm ? Fmt.two(is24 ? h : Fmt.h12(h)) + ":" + Fmt.two(m) : "00:00");
+        dial = new Dial(this, 220);
         col.addView(dial, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        if (alarm && !is24) col.addView(Ui.text(this, h < 12 ? "AM" : "PM", 14, FADED), wrap(8));
+        ampm = null;
+        if (alarm && !Fmt.is24(this)) col.addView(ampm = Ui.text(this, "", 14, FADED), wrap(8));
+        showTime();
         if (alarm) {
             button(col, "SNOOZE", "BACK \u00B7 " + Store.snoozeMin(this) + " MIN", true,
                     RingService.ACTION_SNOOZE);
@@ -157,6 +154,20 @@ public class RingActivity extends AppCompatActivity {
         getWindow().getDecorView().setSystemUiVisibility(0); // light icons on black
         handler.removeCallbacks(blink);
         blink.run();
+    }
+
+    /** The alarm's own time, or after a snooze the time now. A finished timer shows zero. */
+    private void showTime() {
+        if (type != Sched.TYPE_ALARM) {
+            dial.setTime("00:00");
+            return;
+        }
+        Alarm al = snoozed ? null : Store.alarm(this, id);
+        Calendar now = Calendar.getInstance();
+        int h = al != null ? al.hour : now.get(Calendar.HOUR_OF_DAY);
+        int m = al != null ? al.minute : now.get(Calendar.MINUTE);
+        dial.setTime(Fmt.two(Fmt.is24(this) ? h : Fmt.h12(h)) + ":" + Fmt.two(m));
+        if (ampm != null) ampm.setText(h < 12 ? "AM" : "PM");
     }
 
     private static LinearLayout.LayoutParams wrap(float topDp) {

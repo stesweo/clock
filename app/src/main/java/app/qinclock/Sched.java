@@ -25,7 +25,8 @@ final class Sched {
 
     private static PendingIntent fire(Context c, int req, int type, int id, boolean create) {
         Intent i = new Intent(c, FireReceiver.class).setAction(ACTION_FIRE)
-                .putExtra("type", type).putExtra("id", id);
+                .putExtra("type", type).putExtra("id", id)
+                .putExtra("snoozed", type == TYPE_ALARM && req >= SNOOZE_BASE);
         int flags = PendingIntent.FLAG_IMMUTABLE
                 | (create ? PendingIntent.FLAG_UPDATE_CURRENT : PendingIntent.FLAG_NO_CREATE);
         return PendingIntent.getBroadcast(c, req, i, flags);

@@ -22,6 +22,8 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.widget.Toast;
 
+import java.util.Calendar;
+
 /**
  * Lives only while something is ringing: plays the alarm sound, vibrates, shows the full-screen
  * notification, and shuts itself down on snooze / dismiss / auto-silence.
@@ -69,6 +71,8 @@ public class RingService extends Service {
     private PowerManager.WakeLock wakeLock;
     private int type;
     private int id;
+    /** Ringing again after a snooze: the screen then shows the time now, not the alarm's. */
+    private boolean snoozed;
 
     @Override
     public IBinder onBind(Intent i) {
@@ -97,6 +101,7 @@ public class RingService extends Service {
 
         type = in.getIntExtra("type", Sched.TYPE_ALARM);
         id = in.getIntExtra("id", 0);
+        snoozed = in.getBooleanExtra("snoozed", false);
 
         if (type == Sched.TYPE_TIMER) {
             Store.timerSet(this, 0, Store.timerTotal(this), 0, 0);
@@ -121,7 +126,7 @@ public class RingService extends Service {
 
     private Intent uiIntent() {
         return new Intent(this, RingActivity.class)
-                .putExtra("type", type).putExtra("id", id)
+                .putExtra("type", type).putExtra("id", id).putExtra("snoozed", snoozed)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
     }
 
@@ -129,7 +134,13 @@ public class RingService extends Service {
         if (type == Sched.TYPE_TIMER) return "Timer";
         Alarm al = Store.alarm(this, id);
         if (al == null) return "Alarm";
-        return (al.name.isEmpty() ? "Alarm" : al.name) + " " + Fmt.time(this, al.hour, al.minute);
+        int h = al.hour, m = al.minute;
+        if (snoozed) {
+            Calendar now = Calendar.getInstance();
+            h = now.get(Calendar.HOUR_OF_DAY);
+            m = now.get(Calendar.MINUTE);
+        }
+        return (al.name.isEmpty() ? "Alarm" : al.name) + " " + Fmt.time(this, h, m);
     }
 
     /** Also called at app start: Android 13+ only offers the permission once a channel exists. */
